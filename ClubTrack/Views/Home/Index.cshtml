@@ -1,0 +1,41 @@
+@using System.Text.Json
+@inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider FileVersions
+@{
+    Layout = null;
+    var pathBase = Context.Request.PathBase;
+    var stylesheet = FileVersions.AddFileVersionToPath(pathBase, Url.Content("~/css/clubtrack.css"));
+    var entryScript = FileVersions.AddFileVersionToPath(pathBase, Url.Content("~/js/clubtrack.js"));
+    var viewsScript = Url.Content("~/js/views.js");
+    var imports = new Dictionary<string, string>
+    {
+        [viewsScript] = FileVersions.AddFileVersionToPath(pathBase, viewsScript)
+    };
+}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171831">
+  <title>ClubTrack</title>
+  <link rel="stylesheet" href="@stylesheet">
+  <script type="importmap">@Html.Raw(JsonSerializer.Serialize(new { imports }))</script>
+  <script type="module" src="@entryScript"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <div id="root"><div class="loading" role="status">Loading ClubTrack…</div></div>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <dialog id="notification" class="notification" aria-labelledby="notification-title" aria-describedby="notification-message">
+    <form method="dialog">
+      <div class="dialog-body">
+        <h2 id="notification-title">ClubTrack</h2>
+        <p id="notification-message"></p>
+      </div>
+      <div class="dialog-footer">
+        <button type="submit" class="button primary" autofocus>OK</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
